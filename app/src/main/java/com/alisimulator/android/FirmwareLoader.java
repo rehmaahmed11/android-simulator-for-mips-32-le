@@ -18,7 +18,9 @@ final class FirmwareLoader {
     static final class Image {
         final byte[] code;
         final String kind;
-        Image(byte[] code, String kind) { this.code = code; this.kind = kind; }
+        final byte[] flash;
+        Image(byte[] code, String kind) { this(code, kind, null); }
+        Image(byte[] code, String kind, byte[] flash) { this.code = code; this.kind = kind; this.flash = flash; }
     }
     static Image load(InputStream input) throws IOException {
         byte[] data = readBounded(input, MAX_FILE);
@@ -50,6 +52,7 @@ final class FirmwareLoader {
         return true;
     }
     private static Image chunked(byte[] data) throws IOException {
+        if (data.length > 0x1000000) throw new IOException("Flash images larger than 16 MiB are not supported");
         int offset=0;
         for (int count=0; count<1024; count++) {
             if (offset < 0 || offset > data.length - 0x80) throw new IOException("Truncated ALi chunk header");
@@ -65,7 +68,7 @@ final class FirmwareLoader {
                 try (InputStream lzma=new LZMAInputStream(new ByteArrayInputStream(data,offset+0x80,(int)end-offset-0x80), LZMA_MEMORY_KIB)) {
                     byte[] code=readBounded(lzma,MAX_CODE);
                     if (code.length==0) throw new IOException("ALi maincode is empty");
-                    return new Image(code,"ALi flash maincode (direct load; bootloader skipped)");
+                    return new Image(code,"ALi flash maincode (direct load; bootloader skipped)", data);
                 } catch (OutOfMemoryError error) {
                     throw new IOException("Not enough memory to decompress firmware", error);
                 }

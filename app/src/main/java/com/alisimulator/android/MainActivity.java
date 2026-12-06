@@ -93,7 +93,7 @@ public final class MainActivity extends Activity {
                     image = FirmwareLoader.load(input);
                 }
                 if (!active(token)) return;
-                handle = NativeMachine.create(image.code);
+                handle = NativeMachine.create(image.code, image.flash);
                 StringBuilder log = new StringBuilder();
                 long frameAt = 0;
                 while (active(token)) {
@@ -105,8 +105,13 @@ public final class MainActivity extends Activity {
                     if (now >= frameAt || reason != 0) {
                         frameAt = now + 750;
                         int[] pixels = NativeMachine.frame(handle);
-                        final String status = image.kind + "\nPC " + String.format(Locale.US, "%08X", NativeMachine.pc(handle)) +
-                                (reason == 0 ? "\nRunning (experimental)\n" : "\nCPU stopped (reason " + reason + "). This firmware may require unimplemented hardware or bootloader support.\n") + log;
+                        String detail;
+                        if (reason == 0) detail = "Running (experimental)";
+                        else if (reason == 8) detail = "Firmware requested a watchdog reboot. Bootloader and device emulation are incomplete.";
+                        else if (reason == 4) detail = "CPU fault " + NativeMachine.error(handle) + " at address " +
+                                String.format(Locale.US, "%08X", NativeMachine.faultAddress(handle)) + ". This firmware may require unimplemented hardware or bootloader support.";
+                        else detail = "Emulation stopped (reason " + reason + ").";
+                        final String status = image.kind + "\nPC " + String.format(Locale.US, "%08X", NativeMachine.pc(handle)) + "\n" + detail + "\n" + log;
                         if (active(token)) runOnUiThread(() -> {
                             if (active(token)) {
                                 if (pixels != null) screen.setImageBitmap(Bitmap.createBitmap(pixels,720,576,Bitmap.Config.ARGB_8888));

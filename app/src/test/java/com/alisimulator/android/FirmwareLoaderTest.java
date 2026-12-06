@@ -37,7 +37,9 @@ public class FirmwareLoaderTest {
     @Test public void absMaincodeIsDecompressedAndChecked() throws Exception {
         byte[] code={0,2,4,6,8,10};
         byte[] abs=chunked(code);
-        assertArrayEquals(code,load(abs).code);
+        FirmwareLoader.Image image=load(abs);
+        assertArrayEquals(code,image.code);
+        assertArrayEquals(abs,image.flash);
         abs[abs.length-1]^=1;
         try { load(abs); fail("corrupt CRC accepted"); } catch(IOException expected) { assertTrue(expected.getMessage().contains("CRC")); }
     }

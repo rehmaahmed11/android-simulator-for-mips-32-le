@@ -21,5 +21,19 @@ int main() {
     Machine display(image.data(),image.size());
     assert(display.run(100) == 0);
     assert(display.capture()[0] == 0xffff0000u);
-    std::puts("MIPS execution, UART and ARGB1555 capture smoke tests passed");
+    // A flash load at AFC00000 reaches the image's first word.
+    const uint8_t flashCode[]={0xc0,0xaf,0x08,0x3c, 0x00,0x00,0x09,0x8d, 0x01,0xb8,0x0a,0x3c,
+                               0x00,0x83,0x4a,0x35, 0x00,0x00,0x49,0xa1, 0xff,0xff,0x00,0x10, 0,0,0,0};
+    const uint8_t flashImage[]={'F',0,0,0};
+    Machine flashTest(flashCode,sizeof(flashCode),flashImage,sizeof(flashImage));
+    assert(flashTest.run(100)==0);
+    assert(flashTest.take_uart()=="F");
+    // A watchdog reset request is surfaced rather than spinning forever.
+    const uint8_t rebootCode[]={0x01,0xb8,0x08,0x3c, 0x00,0x85,0x08,0x35,
+                                0x00,0xf0,0x09,0x24, 0x00,0x00,0x09,0xad,
+                                0x67,0x00,0x09,0x24, 0x04,0x00,0x09,0xa1,
+                                0xff,0xff,0x00,0x10, 0,0,0,0};
+    Machine reboot(rebootCode,sizeof(rebootCode));
+    assert(reboot.run(100)==8);
+    std::puts("MIPS, UART, ARGB1555, flash mapping and watchdog smoke tests passed");
 }

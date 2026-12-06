@@ -4,9 +4,9 @@ An **experimental Android port**, not yet a replacement for AliSimulator. Select
 
 ## Current limitations
 
-Successful file loading does **not** mean the firmware will run. This is **not feature parity** with desktop AliSimulator: full flash-image boot, remote/IR, complete GMA/GE graphics, front panel, complete UART, chip-family detection, sidecars, SPI flash, interrupts and peripheral models, USB, tuners and synthetic TS remain unimplemented. The runner uses a fixed C3503 identity and 32 MiB RAM, and most device registers are only memory. Raw binaries are assumed to be C3503 maincode linked at `0x80000200`. Other `.abs`/`.bin` layouts and architectures cannot be reliably recognized or run. The GMA renderer only supports a single 720×576 ARGB1555 region.
+Successful file loading does **not** mean the firmware will run. This is **not feature parity** with desktop AliSimulator: full flash-image boot, remote/IR, complete GMA/GE graphics, front panel, complete UART, chip-family detection, sidecars, SPI flash command/write behavior, interrupts and peripheral models, USB, tuners and synthetic TS remain unimplemented. The runner uses a fixed C3503 identity and 32 MiB RAM, and most device registers are only memory. Raw binaries are assumed to be C3503 maincode linked at `0x80000200`. Other `.abs`/`.bin` layouts and architectures cannot be reliably recognized or run. The GMA renderer only supports a single 720×576 ARGB1555 region.
 
-The HW102 vendor image's maincode was decompressed and checked against the reference SHA-256 in a host test, but the current native runner stopped with a CPU fault at `0x803AE250` after 2,189,491 instructions. This is **not a working HW102 boot**. A custom flat firmware previously reached display initialization but also stopped after its flash probe failed. Android device execution has not been verified. The desktop HW102 integration test also failed a graphics-operation assertion in this environment.
+The HW102 vendor image's maincode was decompressed and checked against the reference SHA-256 in a host test. The flash image is now mapped in a private in-memory copy, fixing the previous read fault at `0x803AE250`; however, the firmware subsequently requests a watchdog reset and cannot complete boot. This is **not a working HW102 boot**. A custom flat firmware previously reached display initialization but also stopped after its flash probe failed. Android device execution has not been verified. The desktop HW102 integration test also failed a graphics-operation assertion in this environment.
 
 Maincode CRCs are checked when present; ALi `NCRC` skips checking. `ALIFW01` header and payload CRCs are checked. Input and decompressed data are bounded to 32 MiB and the LZMA dictionary memory is limited; these checks are not firmware authentication. No firmware is included in the Android APK. Vendor-derived images can contain private keys and user data; check rights and remove sensitive data before redistribution.
 
@@ -21,7 +21,7 @@ g++ -std=c++17 -O2 -fexceptions -Iapp/src/main/cpp native_tests/machine_test.cpp
 /tmp/alisim-test
 ```
 
-This checks a synthetic MIPS program, UART transmit and one ARGB1555 pixel, not a firmware boot.
+This checks synthetic MIPS programs, UART transmit, an ARGB1555 pixel, flash reads and watchdog reset detection, not a firmware boot.
 
 ## Source provenance
 
