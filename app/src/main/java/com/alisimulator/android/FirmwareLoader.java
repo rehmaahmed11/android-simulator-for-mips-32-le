@@ -68,7 +68,7 @@ final class FirmwareLoader {
                 try (InputStream lzma=new LZMAInputStream(new ByteArrayInputStream(data,offset+0x80,(int)end-offset-0x80), LZMA_MEMORY_KIB)) {
                     byte[] code=readBounded(lzma,MAX_CODE);
                     if (code.length==0) throw new IOException("ALi maincode is empty");
-                    return new Image(code,"ALi flash maincode (direct load; bootloader skipped)", data);
+                    return new Image(code,"ALi flash image", data);
                 } catch (OutOfMemoryError error) {
                     throw new IOException("Not enough memory to decompress firmware", error);
                 }

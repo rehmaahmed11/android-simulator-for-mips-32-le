@@ -36,7 +36,7 @@ public final class MainActivity extends Activity {
         page.setBackgroundColor(0xff101a21);
         page.addView(text("AliSimulator", 28, 0xffedf7f6));
         page.addView(text("EXPERIMENTAL ANDROID SIMULATOR", 12, 0xff79d4c6));
-        TextView notice = text("Select an ALi .abs or .bin image. Experimental direct maincode loading skips the bootloader; many receivers and hardware features are not yet supported.", 15, 0xffe5c781);
+        TextView notice = text("Select an ALi .abs or .bin image. C3503 boot ROM and device emulation are experimental and incomplete; firmware may stall or stop.", 15, 0xffe5c781);
         LinearLayout.LayoutParams spacing = new LinearLayout.LayoutParams(-1, -2);
         spacing.setMargins(0, dp(18), 0, dp(14));
         page.addView(notice, spacing);
@@ -94,6 +94,7 @@ public final class MainActivity extends Activity {
                 }
                 if (!active(token)) return;
                 handle = NativeMachine.create(image.code, image.flash);
+                final String mode = NativeMachine.bootRom(handle) ? "Experimental C3503 boot ROM" : "Direct maincode (bootloader skipped)";
                 StringBuilder log = new StringBuilder();
                 long frameAt = 0;
                 while (active(token)) {
@@ -106,12 +107,12 @@ public final class MainActivity extends Activity {
                         frameAt = now + 750;
                         int[] pixels = NativeMachine.frame(handle);
                         String detail;
-                        if (reason == 0) detail = "Running (experimental)";
+                        if (reason == 0) detail = "Executing instructions (boot not verified)";
                         else if (reason == 8) detail = "Firmware requested a watchdog reboot. Bootloader and device emulation are incomplete.";
                         else if (reason == 4) detail = "CPU fault " + NativeMachine.error(handle) + " at address " +
                                 String.format(Locale.US, "%08X", NativeMachine.faultAddress(handle)) + ". This firmware may require unimplemented hardware or bootloader support.";
                         else detail = "Emulation stopped (reason " + reason + ").";
-                        final String status = image.kind + "\nPC " + String.format(Locale.US, "%08X", NativeMachine.pc(handle)) + "\n" + detail + "\n" + log;
+                        final String status = image.kind + " · " + mode + "\nPC " + String.format(Locale.US, "%08X", NativeMachine.pc(handle)) + "\n" + detail + "\n" + log;
                         if (active(token)) runOnUiThread(() -> {
                             if (active(token)) {
                                 if (pixels != null) screen.setImageBitmap(Bitmap.createBitmap(pixels,720,576,Bitmap.Config.ARGB_8888));

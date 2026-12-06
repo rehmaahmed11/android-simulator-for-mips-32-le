@@ -31,6 +31,9 @@ extern "C" JNIEXPORT jint JNICALL Java_com_alisimulator_android_NativeMachine_ru
     if (!p || budget <= 0) return -1;
     try { return reinterpret_cast<Machine*>(p)->run(static_cast<uint32_t>(budget)); } catch (...) { return -1; }
 }
+extern "C" JNIEXPORT jboolean JNICALL Java_com_alisimulator_android_NativeMachine_bootRom(JNIEnv*, jclass, jlong p) {
+    return p && reinterpret_cast<Machine*>(p)->using_boot_rom();
+}
 extern "C" JNIEXPORT jlong JNICALL Java_com_alisimulator_android_NativeMachine_pc(JNIEnv*, jclass, jlong p) {
     return p ? reinterpret_cast<Machine*>(p)->pc() : 0;
 }

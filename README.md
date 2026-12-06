@@ -1,12 +1,12 @@
 # AliSimulator Android
 
-An **experimental Android port**, not yet a replacement for AliSimulator. Select **Choose firmware and run** to load a raw flat `.bin`, an ALi chunked `.abs`/`.bin` image containing an LZMA maincode chunk, or an `ALIFW01` OTA payload. For chunked files the app decompresses the maincode and loads it directly at `0x80000200`; it does **not** boot the flash image or run its bootloader. The choice of filename extension does not determine the format. Stop with **Stop emulation**; leaving the app stops the run. Never use this experimental emulator as evidence that firmware is safe on physical hardware.
+An **experimental Android port**, not yet a replacement for AliSimulator. Select **Choose firmware and run** to load a raw flat `.bin`, an ALi chunked `.abs`/`.bin` image containing an LZMA maincode chunk, or an `ALIFW01` OTA payload. For flash images with a boot-ROM-style signature, the app now starts the bootloader from emulated C3503 SRAM. Other images use the experimental direct-maincode path at `0x80000200`. Both paths remain incomplete. The choice of filename extension does not determine the format. Stop with **Stop emulation**; leaving the app stops the run. Never use this experimental emulator as evidence that firmware is safe on physical hardware.
 
 ## Current limitations
 
 Successful file loading does **not** mean the firmware will run. This is **not feature parity** with desktop AliSimulator: full flash-image boot, remote/IR, complete GMA/GE graphics, front panel, complete UART, chip-family detection, sidecars, SPI flash command/write behavior, interrupts and peripheral models, USB, tuners and synthetic TS remain unimplemented. The runner uses a fixed C3503 identity and 32 MiB RAM, and most device registers are only memory. Raw binaries are assumed to be C3503 maincode linked at `0x80000200`. Other `.abs`/`.bin` layouts and architectures cannot be reliably recognized or run. The GMA renderer only supports a single 720×576 ARGB1555 region.
 
-The HW102 vendor image's maincode was decompressed and checked against the reference SHA-256 in a host test. The flash image is now mapped in a private in-memory copy, fixing the previous read fault at `0x803AE250`; however, the firmware subsequently requests a watchdog reset and cannot complete boot. This is **not a working HW102 boot**. A custom flat firmware previously reached display initialization but also stopped after its flash probe failed. Android device execution has not been verified. The desktop HW102 integration test also failed a graphics-operation assertion in this environment.
+The HW102 vendor image's maincode was decompressed and checked against the reference SHA-256. A host test of the experimental boot-ROM path ran two billion guest instructions and reached the second-stage bootloader at `0x81001448`, but did not reach the firmware application. This is **not a working HW102 boot**. Boot-ROM style detection is a heuristic, not chip-family detection; the machine still reports a C3503 identity even for other families. A custom flat firmware previously reached display initialization but also stopped after its flash probe failed. Android device execution has not been verified. The desktop HW102 integration test also failed a graphics-operation assertion in this environment.
 
 Maincode CRCs are checked when present; ALi `NCRC` skips checking. `ALIFW01` header and payload CRCs are checked. Input and decompressed data are bounded to 32 MiB and the LZMA dictionary memory is limited; these checks are not firmware authentication. No firmware is included in the Android APK. Vendor-derived images can contain private keys and user data; check rights and remove sensitive data before redistribution.
 
@@ -21,7 +21,7 @@ g++ -std=c++17 -O2 -fexceptions -Iapp/src/main/cpp native_tests/machine_test.cpp
 /tmp/alisim-test
 ```
 
-This checks synthetic MIPS programs, UART transmit, an ARGB1555 pixel, flash reads and watchdog reset detection, not a firmware boot.
+This checks synthetic MIPS programs, UART transmit, an ARGB1555 pixel, flash reads, watchdog reset detection, and boot-ROM entry, not a firmware boot.
 
 ## Source provenance
 

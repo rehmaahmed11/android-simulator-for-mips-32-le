@@ -35,5 +35,17 @@ int main() {
                                 0xff,0xff,0x00,0x10, 0,0,0,0};
     Machine reboot(rebootCode,sizeof(rebootCode));
     assert(reboot.run(100)==8);
-    std::puts("MIPS, UART, ARGB1555, flash mapping and watchdog smoke tests passed");
+    // A C3503-style bootloader starts from copied boot SRAM, not flat maincode.
+    std::vector<uint8_t> bootImage(0x1000,0xff);
+    auto bootword = [&](size_t at, uint32_t v) { for (int i=0;i<4;i++) bootImage.at(at+i) = v >> (8*i); };
+    bootword(0x800,0); bootword(0x804,0x3c089fe0); // nop; lui t0, 9fe0
+    bootword(0x808,0x3c09b801); bootword(0x80c,0x35298300); // UART address
+    bootword(0x810,0x240a0042); bootword(0x814,0xa12a0000); // send B
+    bootword(0x818,0x1000ffff); bootword(0x81c,0);
+    Machine boot(flashCode,sizeof(flashCode),bootImage.data(),bootImage.size());
+    assert(boot.using_boot_rom());
+    assert(boot.pc()==0x9fe00800);
+    assert(boot.run(100)==0);
+    assert(boot.take_uart()=="B");
+    std::puts("MIPS, UART, display, flash, watchdog and boot-ROM smoke tests passed");
 }
