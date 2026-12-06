@@ -1,0 +1,10 @@
+.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+__pycache__/
+*.py[cod]
+# Firmware images may contain keys or user data; do not add extracted copies.
+desktop/dumps/*.abs
+desktop/dumps/*.bin
