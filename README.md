@@ -1,14 +1,14 @@
 # AliSimulator Android
 
-An **experimental Android port**, not yet a replacement for AliSimulator. It now contains the original AliSimulator C++ MIPS interpreter and a minimal Android machine wrapper. The app can inspect firmware files, and can experimentally execute a **raw flat C3503 maincode binary** loaded at `0x80000200`, with UART output and a limited 720×576 ARGB1555 GMA preview. Select **Run flat C3503 binary** for a raw payload (not an `.abs` flash image or an `ALIFW01` OTA). Use **Stop emulation** to stop; leaving the app also stops the run. Never use this experimental emulator as evidence that firmware is safe on physical hardware.
+An **experimental Android port**, not yet a replacement for AliSimulator. Select **Choose firmware and run** to load a raw flat `.bin`, an ALi chunked `.abs`/`.bin` image containing an LZMA maincode chunk, or an `ALIFW01` OTA payload. For flash images with a boot-ROM-style signature, the app now starts the bootloader from emulated C3503 SRAM. Other images use the experimental direct-maincode path at `0x80000200`. Both paths remain incomplete. The choice of filename extension does not determine the format. Stop with **Stop emulation**; leaving the app stops the run. Never use this experimental emulator as evidence that firmware is safe on physical hardware.
 
 ## Current limitations
 
-This is **not feature parity** with desktop AliSimulator. Flash-image boot, compressed maincode loading, remote/IR, complete GMA/GE graphics, front panel, complete UART, chip-family detection, sidecars, SPI flash, interrupts and peripheral models, USB, tuners and synthetic TS are not yet implemented. The runner uses a fixed C3503 identity and 32 MiB RAM, and most device registers are only memory. Arbitrary raw binaries may fault or run incorrectly. The GMA renderer only supports a single 720×576 ARGB1555 region and ignores positioning, global alpha and other layers.
+Successful file loading does **not** mean the firmware will run. This is **not feature parity** with desktop AliSimulator: full flash-image boot, remote/IR, complete GMA/GE graphics, front panel, complete UART, chip-family detection, sidecars, complete SPI flash write behavior, interrupts and peripheral models, USB, tuners and synthetic TS remain unimplemented. The runner uses a fixed C3503 identity and 128 MiB RAM, and most device registers are only memory. Raw binaries are assumed to be C3503 maincode linked at `0x80000200`. Other `.abs`/`.bin` layouts and architectures cannot be reliably recognized or run. The GMA renderer only supports a single 720×576 ARGB1555 region.
 
-A host-side test with the referenced project's custom flat firmware reached the display initialization message, then stopped with a CPU fault after the firmware's flash probe failed. No full firmware boot or Android device execution has been verified. The reference desktop HW102 integration test also failed its graphics-operation assertion for both bundled HW102 images in this environment.
+The HW102 vendor image's maincode was decompressed and checked against the reference SHA-256. A host test of the experimental boot-ROM path, with ready-bit and SPI identification emulation, passed the second-stage bootloader and decompression and reached application code. After four billion guest instructions it was still in an idle loop at `0x801c2588`; no usable screen or successful boot was verified. The interpreter takes billions of instructions for decompression, so this path is currently impractical on a phone. This is **not a working HW102 boot**. Boot-ROM style detection is a heuristic, not chip-family detection; the machine still reports a C3503 identity even for other families. A custom flat firmware previously reached display initialization but also stopped after its flash probe failed. Android device execution has not been verified. The desktop HW102 integration test also failed a graphics-operation assertion in this environment.
 
-The firmware inspector reports SHA-1/SHA-256 and, for candidate ALi flash images, inspects chunk headers and MPEG-2 CRCs. NCRC entries are not checked. Inspection reads up to 32 MiB into memory and is neither authentication nor complete validation. Firmware remains user-supplied; none is included in the Android APK. Vendor-derived images can contain private keys and user data; check rights and remove sensitive data before redistribution.
+Maincode CRCs are checked when present; ALi `NCRC` skips checking. `ALIFW01` header and payload CRCs are checked. Input and decompressed data are bounded to 32 MiB (flash images are further limited to 16 MiB) and the LZMA dictionary memory is limited; these checks are not firmware authentication. No firmware is included in the Android APK. Vendor-derived images can contain private keys and user data; check rights and remove sensitive data before redistribution.
 
 ## Build
 
@@ -21,7 +21,7 @@ g++ -std=c++17 -O2 -fexceptions -Iapp/src/main/cpp native_tests/machine_test.cpp
 /tmp/alisim-test
 ```
 
-This checks a synthetic MIPS program, UART transmit and one ARGB1555 pixel, not a firmware boot.
+This checks synthetic MIPS programs, UART transmit, an ARGB1555 pixel, flash reads and JEDEC identification, ready bits, watchdog reset detection, and boot-ROM entry, not a firmware boot.
 
 ## Source provenance
 
