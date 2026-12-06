@@ -1,0 +1,30 @@
+{
+  "t_before": 89.0384360343684,
+  "profile_before": "0xffffffff",
+  "gate_before": "00000000",
+  "gma": "01000400",
+  "ge_before": 7,
+  "colors_before": 3118,
+  "right1": {
+    "t": 91.40123521273593,
+    "ge_before": 7,
+    "ge_after": 7,
+    "diff": 0,
+    "profile": "0x4040",
+    "gate": "00000000",
+    "colors": 3118
+  },
+  "right2": {
+    "t": 93.76461774598323,
+    "ge_before": 7,
+    "ge_after": 10,
+    "diff": 142362,
+    "profile": "0x4040",
+    "gate": "00000000",
+    "colors": 3463
+  },
+  "gma_after": "01000400",
+  "otp_reads": 36,
+  "ir_sent": 2,
+  "fifo": 0
+}

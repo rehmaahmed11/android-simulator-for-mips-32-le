@@ -1,0 +1,50 @@
+{
+  "file": "HW102.02.999-V-5079-By-www.receiveroption.com.abs",
+  "device": {
+    "brand": "Unverified (repo labels it HW102)",
+    "model": "HW102 / software 02.033 build 5079",
+    "type": "DVB-S2 set-top box firmware (hardware identity not confirmed)",
+    "board": "Unknown; maincode contains C3503C board guard",
+    "soc": "ALi C3503C (inferred from maincode board guard; not hardware-verified)",
+    "family": "C3503",
+    "demod": "Internal DVB-S2 demodulator at 0xB804C000 (family-level inference)",
+    "tuner": "Likely ALi M3031 at I2C 0x20; address is probed by this firmware",
+    "flash": "4 MB ABS image",
+    "panel": null,
+    "irCoding": "ext00",
+    "tunerModel": {
+      "chip": "m3031",
+      "address": 32
+    },
+    "otp": {
+      "0x1c0": "15e857a6be62471248a852a3e886b8ed",
+      "0x210": "00005000"
+    }
+  },
+  "image": {
+    "kind": "update",
+    "version": "HW102.02.033 / build 5079 (repository filename 02.999-V-5079)",
+    "date": "2017-12-26",
+    "size": 4194304,
+    "sha1": "b1572174fac6da422591b6e9049a9696049af0cd",
+    "layout": "NCRC bootloader 1.0.0 (2016-07-22); maincode at offset 139280"
+  },
+  "source": {
+    "url": "https://github.com/rehmaahmed11/dish-receiver-emulator",
+    "site": "GitHub repository supplied by user",
+    "author": "Unknown",
+    "date": "unknown",
+    "login": false,
+    "note": "Hardware identity is not documented in repository; model guesses are marked unverified."
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": null,
+    "note": "Experimental sidecar. OSD is visible in the simulator after the C3503 GMA layer-0 policy. OTP 0x210 product 5 and the M3031 at I2C 0x20 are inferred, not hardware-verified. OTP 0x1c0 is an emulator-only 16-byte pass record derived from this firmware's gate comparison; it is not a physical OTP dump. Physical provisioning remains unknown."
+  },
+  "desc": [
+    "User-supplied HW102 .abs image. Decompressed maincode contains the C3503C variant guard and probes I2C address 0x20. This experimental profile supplies inferred C3503C OTP product 5 and a likely ALi M3031 tuner. Its OTP 0x1c0 pass record is emulator-only and derived from the firmware self-check, not read from a physical unit; hardware identity and provisioning remain unverified. The simulator draws the OSD with the C3503 layer-0 enable policy."
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "file": "dump202611220911.abs",
+  "device": {
+    "brand": "Unverified (repository labels this as a dump)",
+    "model": "dump202611220911",
+    "type": "ALi set-top box firmware dump (hardware identity unverified)",
+    "board": "Unknown; decompressed maincode is byte-for-byte identical to HW102 build 5079",
+    "soc": "ALi C3503C (inferred from maincode board guard; not hardware-verified)",
+    "family": "C3503",
+    "demod": "Internal DVB-S2 demodulator at 0xB804C000 (inferred from matching maincode)",
+    "tuner": "Likely ALi M3031 at I2C 0x20 (inferred from matching maincode; not hardware-verified)",
+    "flash": "4 MB ABS image",
+    "panel": null,
+    "irCoding": "ext00",
+    "tunerModel": {
+      "chip": "m3031",
+      "address": 32
+    },
+    "otp": {
+      "0x1c0": "15e857a6be62471248a852a3e886b8ed",
+      "0x210": "00005000"
+    }
+  },
+  "image": {
+    "kind": "dump",
+    "version": "Unknown; maincode matches HW102.02.033 build 5079",
+    "date": "unknown",
+    "size": 4194304,
+    "sha1": "abca1371e892857ccb5dfca478a464a37dc1c9d1",
+    "layout": "NCRC bootloader 1.0.0 (2016-07-22); maincode at offset 139280"
+  },
+  "source": {
+    "url": "https://github.com/rehmaahmed11/dish-receiver-emulator/blob/main/dump202611220911.abs",
+    "site": "GitHub repository supplied by user",
+    "author": "rehmaahmed11",
+    "date": "2026-11-24",
+    "login": false,
+    "note": "Repository file linked by the user. Its 9,773,336-byte decompressed maincode matches the HW102 build-5079 image exactly; the outer image bytes differ, so it is handled only by its exact SHA-1. Hardware identity remains unverified."
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": null,
+    "note": "The 0x1c0 OTP value is experimental emulator-only test provisioning derived from the matching firmware's gate comparison, not a physical OTP dump. The 0x210 product value and M3031 tuner model are inferred, not hardware-verified."
+  },
+  "desc": [
+    "User-linked dump202611220911.abs from the dish-receiver-emulator repository. Its decompressed maincode is byte-for-byte identical to the HW102 build-5079 application, while the full image SHA-1 differs. The exact-hash profile supplies the same firmware-derived IR table and an emulator-only OTP 0x1c0 record so firmware can clear its own input gate; no physical OTP or remote test was performed."
+  ]
+}
